@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "run-manifest.schema.json",
+  "title": "M1 deterministic run manifest",
+  "type": "object",
+  "required": [
+    "run_id", "phase", "status", "input_hashes", "manuscript_order",
+    "profile_hash", "skill_version", "skill_hash", "prompt_version",
+    "prompt_hash", "model", "settings", "chunk_strategy", "network_mode",
+    "tool_versions", "vendor_versions", "started_at", "ended_at",
+    "token_usage", "cost", "roles", "input_metrics"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "phase": {"const": "M1.1.1"},
+    "status": {"enum": ["completed", "failed"]},
+    "input_hashes": {"type": "object"},
+    "manuscript_order": {"type": "array", "items": {"type": "string"}},
+    "profile_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "skill_version": {"type": "string"},
+    "skill_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "prompt_version": {"type": ["string", "null"]},
+    "prompt_hash": {"type": ["string", "null"]},
+    "model": {"type": "string"},
+    "settings": {"type": "object"},
+    "chunk_strategy": {"type": "object"},
+    "network_mode": {"const": "disabled"},
+    "tool_versions": {"type": "object"},
+    "vendor_versions": {"type": "object"},
+    "started_at": {"type": "string"},
+    "ended_at": {"type": "string"},
+    "token_usage": {"type": "integer", "minimum": 0},
+    "cost": {"type": "number", "minimum": 0},
+    "roles": {"type": "object"}
+    ,
+    "input_metrics": {
+      "type": "object",
+      "required": [
+        "newline_sequence_count", "logical_line_count",
+        "ends_with_newline", "line_count_algorithm_version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "newline_sequence_count": {"type": "integer", "minimum": 0},
+        "logical_line_count": {"type": "integer", "minimum": 0},
+        "ends_with_newline": {"type": "boolean"},
+        "line_count_algorithm_version": {"const": "logical-lines-v1"}
+      }
+    }
+  }
+}

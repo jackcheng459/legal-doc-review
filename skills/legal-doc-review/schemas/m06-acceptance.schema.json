@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "m06-acceptance.schema.json",
+  "title": "M0.6 private corpus acceptance manifest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_root",
+    "corpus_path",
+    "corpus_sha256",
+    "config_path",
+    "config_sha256",
+    "expected_parser",
+    "required_features",
+    "expected"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "corpus_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "corpus_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "config_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "config_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "expected_parser": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "markdown-it-py"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "required_features": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "table",
+          "strikethrough",
+          "tasklist"
+        ]
+      }
+    },
+    "expected": {
+      "type": "object",
+      "required": [
+        "execution_status",
+        "degraded",
+        "recursive_blocks",
+        "task_item_count",
+        "task_item_count_min"
+      ],
+      "properties": {
+        "execution_status": {
+          "const": "completed"
+        },
+        "degraded": {
+          "const": false
+        },
+        "recursive_blocks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "task_item_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "task_item_count_min": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

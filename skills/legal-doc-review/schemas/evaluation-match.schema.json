@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "evaluation-match.schema.json",
+  "title": "M2 evaluation matching result",
+  "type": "object",
+  "required": [
+    "schema_version", "algorithm_version", "execution_status",
+    "not_run_reason", "matching_mode", "duplicate_system_fingerprints",
+    "duplicate_reference_fingerprints", "auto_matches", "manual_queue",
+    "unmatched_system_issue_ids", "unmatched_reference_issue_ids",
+    "metrics"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "algorithm_version": {"const": "evaluation-matching-v1"},
+    "execution_status": {"enum": ["completed", "not_run"]},
+    "not_run_reason": {"type": ["string", "null"]},
+    "matching_mode": {
+      "const": "mechanical_auto_semantic_manual_one_to_one"
+    },
+    "duplicate_system_fingerprints": {
+      "type": "array", "items": {"type": "string"}
+    },
+    "duplicate_reference_fingerprints": {
+      "type": "array", "items": {"type": "string"}
+    },
+    "auto_matches": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/auto_match"}
+    },
+    "manual_queue": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/manual_item"}
+    },
+    "unmatched_system_issue_ids": {
+      "type": "array", "items": {"type": "string"}
+    },
+    "unmatched_reference_issue_ids": {
+      "type": "array", "items": {"type": "string"}
+    },
+    "metrics": {"type": "object"}
+  },
+  "$defs": {
+    "auto_match": {
+      "type": "object",
+      "required": [
+        "system_issue_id", "reference_issue_id", "match_basis",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "system_issue_id": {"type": "string", "minLength": 1},
+        "reference_issue_id": {"type": "string", "minLength": 1},
+        "match_basis": {"const": "rule_id+file_path+line_start+line_end"},
+        "confidence": {"const": "exact"}
+      }
+    },
+    "manual_item": {
+      "type": "object",
+      "required": [
+        "system_issue_id", "potential_reference_issue_ids",
+        "required_checks", "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "system_issue_id": {"type": "string", "minLength": 1},
+        "potential_reference_issue_ids": {
+          "type": "array", "items": {"type": "string"}
+        },
+        "required_checks": {
+          "type": "array", "items": {"type": "string"}
+        },
+        "status": {"const": "pending"}
+      }
+    }
+  }
+}

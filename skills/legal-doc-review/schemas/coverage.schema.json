@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "coverage.schema.json",
+  "title": "legal-doc-review check coverage entry",
+  "description": "执行轴与结果轴分离（v0.2.2 §6.3）。零 scope 必须精确记录 0/0/0；非零 scope 才要求 completed 至少 checked=1，或 not_run/degraded/error 至少 skipped=1。",
+  "type": "object",
+  "required": ["check_id", "execution_status", "finding_status", "findings_count",
+               "scope_total", "scope_checked", "scope_skipped", "scope_unit", "fallback_used",
+               "degraded_reason", "tool", "version"],
+  "additionalProperties": false,
+  "properties": {
+    "check_id": {"type": "string", "minLength": 1},
+    "execution_status": {"enum": ["completed", "not_run", "degraded", "error"]},
+    "finding_status": {"enum": ["clean", "findings", "not_applicable", "unknown"]},
+    "findings_count": {"type": "integer", "minimum": 0},
+    "scope_total": {"type": "integer", "minimum": 0},
+    "scope_checked": {"type": "integer", "minimum": 0},
+    "scope_skipped": {"type": "integer", "minimum": 0},
+    "scope_unit": {"enum": ["source-unit-v1", "leaf-block-v1"]},
+    "fallback_used": {"type": "boolean"},
+    "degraded_reason": {"type": ["string", "null"]},
+    "tool": {"type": "string"},
+    "version": {"type": "string"}
+  },
+  "allOf": [
+    {"if": {"properties": {"finding_status": {"const": "not_applicable"}}},
+     "then": {"properties": {"findings_count": {"const": 0}}}},
+    {"if": {"properties": {"finding_status": {"const": "clean"}}},
+     "then": {"properties": {"findings_count": {"const": 0}}}},
+    {"if": {"properties": {"finding_status": {"const": "findings"}}},
+     "then": {"properties": {"findings_count": {"type": "integer", "minimum": 1}}}},
+    {"if": {"properties": {"scope_total": {"const": 0}}},
+     "then": {"properties": {
+       "scope_checked": {"const": 0},
+       "scope_skipped": {"const": 0}
+     }}},
+    {"if": {"properties": {
+       "scope_total": {"type": "integer", "minimum": 1},
+       "execution_status": {"const": "completed"}
+     }},
+     "then": {"properties": {"scope_checked": {"type": "integer", "minimum": 1}}}},
+    {"if": {"properties": {
+       "scope_total": {"type": "integer", "minimum": 1},
+       "execution_status": {"enum": ["degraded", "error", "not_run"]}
+     }},
+     "then": {"properties": {"scope_skipped": {"type": "integer", "minimum": 1}}}}
+  ]
+}

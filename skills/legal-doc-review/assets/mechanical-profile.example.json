@@ -1,0 +1,11 @@
+{
+  "anchored_counts": [],
+  "forbidden_literal": [],
+  "obsolete_files": [],
+  "obsolete_wording": [],
+  "schema_version": "1.0",
+  "table_rules": [],
+  "url_discovery": {
+    "include_prompt_urls": false
+  }
+}

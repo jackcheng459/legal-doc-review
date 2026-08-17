@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "m3-lane-report.schema.json",
+  "title": "M3.1 per-chapter two-lane diagnostics",
+  "type": "object",
+  "required": ["schema_version", "chapter_id", "prompt_version", "frozen_evaluation_unit", "lanes", "assignments", "coverage_guard"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "m3.1-lane-report/v1"},
+    "chapter_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_-]{0,31}$"},
+    "prompt_version": {"const": "m3-semantic-v1.1"},
+    "frozen_evaluation_unit": {"const": "same_chapter"},
+    "lanes": {
+      "type": "object",
+      "required": ["A", "B"],
+      "additionalProperties": false,
+      "properties": {"A": {"type": "object"}, "B": {"type": "object"}}
+    },
+    "assignments": {"type": "array", "items": {"type": "object"}},
+    "coverage_guard": {
+      "type": "object",
+      "required": ["source_unit_total", "lane_A_scope_checked", "lane_B_scope_checked", "output_suppression_used"],
+      "additionalProperties": false,
+      "properties": {
+        "source_unit_total": {"type": "integer", "minimum": 1},
+        "lane_A_scope_checked": {"type": "integer", "minimum": 1},
+        "lane_B_scope_checked": {"type": "integer", "minimum": 1},
+        "output_suppression_used": {"const": false}
+      }
+    }
+  }
+}

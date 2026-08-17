@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "project_root": ".",
+  "corpus_path": "private/manuscript.md",
+  "corpus_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "config_path": "private/parser-config.json",
+  "config_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "expected_parser": {
+    "name": "markdown-it-py",
+    "version": "4.2.0"
+  },
+  "required_features": [
+    "table",
+    "tasklist"
+  ],
+  "expected": {
+    "execution_status": "completed",
+    "degraded": false,
+    "recursive_blocks": 1,
+    "task_item_count": 1,
+    "task_item_count_min": 1
+  }
+}

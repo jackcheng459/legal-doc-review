@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "m2-comparison.schema.json",
+  "title": "M2.1 to M2.2 source-unit reconciliation",
+  "type": "object",
+  "required": [
+    "schema_version", "view_transition", "source_units", "coverage",
+    "semantic_preparation", "conflicts", "deterministic", "assertions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "view_transition": {
+      "type": "object",
+      "required": ["before", "after"],
+      "additionalProperties": false,
+      "properties": {
+        "before": {"const": "leaf-block-v1"},
+        "after": {"const": "source-unit-v1"}
+      }
+    },
+    "source_units": {
+      "type": "object",
+      "required": [
+        "leaf_block_records", "canonical_source_units",
+        "merged_alias_groups", "removed_alias_records",
+        "grouping_key_fields", "alias_group_removed_record_distribution",
+        "distribution_removed_total"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "leaf_block_records": {"type": "integer", "minimum": 0},
+        "canonical_source_units": {"type": "integer", "minimum": 0},
+        "merged_alias_groups": {"type": "integer", "minimum": 0},
+        "removed_alias_records": {"type": "integer", "minimum": 0},
+        "grouping_key_fields": {
+          "const": [
+            "file_path", "line_start", "line_end", "char_start", "char_end",
+            "quote_hash"
+          ]
+        },
+        "alias_group_removed_record_distribution": {
+          "type": "object",
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        },
+        "distribution_removed_total": {"type": "integer", "minimum": 0}
+      }
+    },
+    "coverage": {"$ref": "#/$defs/free_object"},
+    "semantic_preparation": {"$ref": "#/$defs/count_change"},
+    "conflicts": {"$ref": "#/$defs/free_object"},
+    "deterministic": {"$ref": "#/$defs/free_object"},
+    "assertions": {
+      "type": "object",
+      "required": [
+        "six_field_grouping_key", "source_alias_distribution_reconciled",
+        "deterministic_difference_reconciled",
+        "semantic_one_record_per_source_unit",
+        "semantic_difference_reconciled",
+        "same_endpoint_candidates_eliminated",
+        "structural_scope_unchanged", "passed"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "six_field_grouping_key": {"const": true},
+        "source_alias_distribution_reconciled": {"const": true},
+        "deterministic_difference_reconciled": {"const": true},
+        "semantic_one_record_per_source_unit": {"const": true},
+        "semantic_difference_reconciled": {"const": true},
+        "same_endpoint_candidates_eliminated": {"const": true},
+        "structural_scope_unchanged": {"const": true},
+        "passed": {"const": true}
+      }
+    }
+  },
+  "$defs": {
+    "free_object": {"type": "object"},
+    "count_change": {
+      "type": "object",
+      "required": ["before", "after", "difference"],
+      "additionalProperties": false,
+      "properties": {
+        "before": {"type": "integer", "minimum": 0},
+        "after": {"type": "integer", "minimum": 0},
+        "difference": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

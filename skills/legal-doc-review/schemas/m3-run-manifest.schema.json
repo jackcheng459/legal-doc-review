@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "m3-run-manifest.schema.json",
+  "title": "M3.1 three-run chapter manifest",
+  "type": "object",
+  "required": ["schema_version", "phase", "chapter_id", "execution_status", "review_status", "source_sha256", "line_range", "character_count_including_newlines", "semantic_unit_count", "run_ids", "model_ids", "prompt_version", "stability", "lane_summary", "e10", "output_artifacts"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "3.1"},
+    "phase": {"const": "M3.1"},
+    "chapter_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_-]{0,31}$"},
+    "execution_status": {"const": "completed"},
+    "review_status": {"const": "author_side_complete_pending_independent_review"},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "line_range": {"type": "array", "items": {"type": "integer", "minimum": 1}},
+    "character_count_including_newlines": {"type": "integer", "minimum": 1},
+    "semantic_unit_count": {"type": "integer", "minimum": 1},
+    "run_ids": {"type": "array", "items": {"type": "string"}},
+    "model_ids": {"type": "array", "items": {"type": "string"}},
+    "prompt_version": {"const": "m3-semantic-v1.1"},
+    "stability": {"type": "object"},
+    "lane_summary": {
+      "type": "object",
+      "required": ["A", "B"],
+      "additionalProperties": false,
+      "properties": {
+        "A": {"$ref": "#/$defs/lane"},
+        "B": {"$ref": "#/$defs/lane"}
+      }
+    },
+    "e10": {
+      "type": "object",
+      "required": ["changed_character_ratio", "rejected_for_voice_count", "negative_example_false_positives"],
+      "additionalProperties": false,
+      "properties": {
+        "changed_character_ratio": {"type": "number", "minimum": 0},
+        "rejected_for_voice_count": {"type": ["integer", "null"], "minimum": 0},
+        "negative_example_false_positives": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "output_artifacts": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+  },
+  "$defs": {
+    "lane": {
+      "type": "object",
+      "required": ["semantic_stability_rate", "threshold_status", "consensus_finding_count", "activation_status"],
+      "additionalProperties": false,
+      "properties": {
+        "semantic_stability_rate": {"type": "number", "minimum": 0},
+        "threshold_status": {"enum": ["PASS", "FAIL"]},
+        "consensus_finding_count": {"type": "integer", "minimum": 0},
+        "activation_status": {"enum": ["candidate_only", "rule_bounded_warning_or_candidate"]}
+      }
+    }
+  }
+}

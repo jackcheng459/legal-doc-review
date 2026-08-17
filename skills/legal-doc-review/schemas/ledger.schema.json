@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ledger.schema.json",
+  "title": "M2 deterministic or semantic-preparation ledger",
+  "type": "object",
+  "required": [
+    "schema_version", "ledger_kind", "run_id", "source_sha256",
+    "model_invoked", "records"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "ledger_kind": {"enum": ["deterministic", "semantic_preparation"]},
+    "run_id": {"type": "string", "minLength": 1},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "model_invoked": {"const": false},
+    "records": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "$defs": {
+    "zone": {
+      "type": "object",
+      "required": [
+        "primary_zone", "zone_tags", "zone_source", "zone_confidence"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "primary_zone": {"type": "string", "minLength": 1},
+        "zone_tags": {"type": "array", "items": {"type": "string"}},
+        "zone_source": {
+          "enum": ["explicit", "profile", "ast", "inline-detect", "llm"]
+        },
+        "zone_confidence": {"enum": ["high", "medium", "low"]}
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "required": [
+        "file_path", "heading_path", "line_start", "line_end", "block_id",
+        "source_unit_id", "representative_block_id", "source_block_ids",
+        "char_start", "char_end",
+        "paragraph_hash", "quote_hash", "display_quote", "zone",
+        "previous_block_hash", "next_block_hash", "occurrence_index"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file_path": {"type": "string", "minLength": 1},
+        "heading_path": {"type": "array", "items": {"type": "string"}},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1},
+        "block_id": {"type": "string", "minLength": 1},
+        "source_unit_id": {"type": "string", "pattern": "^SU-[0-9]{5}$"},
+        "representative_block_id": {"type": "string", "minLength": 1},
+        "source_block_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "char_start": {"type": "integer", "minimum": 0},
+        "char_end": {"type": "integer", "minimum": 0},
+        "paragraph_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "quote_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "display_quote": {"type": "string", "maxLength": 120},
+        "zone": {"$ref": "#/$defs/zone"},
+        "previous_block_hash": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "next_block_hash": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "occurrence_index": {"type": "integer", "minimum": 1}
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": [
+        "ledger_id", "record_kind", "value", "normalized_value", "anchor",
+        "source_pass", "status", "requires_human", "metadata"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "ledger_id": {"type": "string", "minLength": 1},
+        "record_kind": {
+          "enum": [
+            "number", "date", "version", "heading", "explicit_reference",
+            "list_count_declaration", "image", "link",
+            "semantic_preparation_block"
+          ]
+        },
+        "value": {"type": "string"},
+        "normalized_value": {"type": ["string", "null"]},
+        "anchor": {"$ref": "#/$defs/anchor"},
+        "source_pass": {"enum": ["pass2", "m2-preparation"]},
+        "status": {"enum": ["observed", "prepared"]},
+        "requires_human": {"type": "boolean"},
+        "metadata": {"type": "object"},
+        "target_span": {
+          "type": "object",
+          "required": ["start", "end"],
+          "additionalProperties": false,
+          "properties": {
+            "start": {"type": "integer", "minimum": 0},
+            "end": {"type": "integer", "minimum": 0}
+          }
+        },
+        "occurrence_index": {"type": "integer", "minimum": 1}
+      }
+    }
+  }
+}

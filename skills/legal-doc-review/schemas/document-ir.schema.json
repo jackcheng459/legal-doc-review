@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "document-ir.schema.json",
+  "title": "legal-doc-review document IR",
+  "description": "parser_adapter 输出；上层规则只读此结构，不读解析器原生 token。行号 1-based 指向原始文件；char 偏移为 LF 归一化全文绝对偏移。",
+  "type": "object",
+  "required": [
+    "meta",
+    "blocks",
+    "coverage"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "file_path",
+        "parser",
+        "parser_version",
+        "char_domain"
+      ],
+      "properties": {
+        "file_path": {
+          "type": "string"
+        },
+        "parser": {
+          "const": "markdown-it-py"
+        },
+        "parser_version": {
+          "type": "string"
+        },
+        "source_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "源文件字节哈希（CLI 提供；API 直调可为 null）"
+        },
+        "normalized_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "LF 归一化文本哈希"
+        },
+        "bom": {
+          "type": "boolean"
+        },
+        "original_newlines": {
+          "enum": [
+            "LF",
+            "CRLF",
+            "CR",
+            "MIXED"
+          ]
+        },
+        "char_domain": {
+          "const": "normalized_lf"
+        },
+        "gfm_extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "extension_implementation": {
+          "type": "object",
+          "properties": {
+            "table": {
+              "enum": [
+                "markdown-it-py",
+                "parser_adapter"
+              ]
+            },
+            "strikethrough": {
+              "enum": [
+                "markdown-it-py",
+                "parser_adapter"
+              ]
+            },
+            "tasklist": {
+              "enum": [
+                "markdown-it-py",
+                "parser_adapter"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "frontmatter_suspect": {
+          "type": "boolean"
+        }
+      }
+    },
+    "frontmatter": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "line_start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "line_end": {
+          "type": "integer"
+        },
+        "raw_text": {
+          "type": "string"
+        },
+        "zone": {
+          "const": "frontmatter"
+        }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/block"
+      }
+    },
+    "coverage": {
+      "$ref": "coverage.schema.json"
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "required": [
+        "block_id",
+        "type",
+        "source_span",
+        "raw_text",
+        "zone",
+        "children"
+      ],
+      "properties": {
+        "block_id": {
+          "type": "string",
+          "pattern": "^b-[0-9]{4,}$"
+        },
+        "type": {
+          "type": "string"
+        },
+        "source_span": {
+          "type": "object",
+          "required": [
+            "line_start",
+            "line_end",
+            "char_start",
+            "char_end",
+            "char_start_original",
+            "char_end_original"
+          ],
+          "properties": {
+            "line_start": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "line_end": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "char_start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "char_end": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "char_start_original": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "char_end_original": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "raw_text": {
+          "type": "string"
+        },
+        "zone": {
+          "type": "object",
+          "required": [
+            "primary_zone",
+            "zone_tags",
+            "zone_source",
+            "zone_confidence",
+            "protected_spans"
+          ],
+          "properties": {
+            "primary_zone": {
+              "enum": [
+                "prose",
+                "heading",
+                "list",
+                "list_item",
+                "table",
+                "table_row",
+                "table_cell",
+                "blockquote",
+                "source_quote",
+                "prompt",
+                "code",
+                "command",
+                "ui_label",
+                "path",
+                "caption",
+                "example_good",
+                "example_bad",
+                "frontmatter",
+                "bibliography",
+                "editor_note",
+                "html",
+                "unknown"
+              ]
+            },
+            "zone_tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "zone_source": {
+              "enum": [
+                "explicit",
+                "profile",
+                "ast",
+                "inline-detect",
+                "llm"
+              ]
+            },
+            "zone_confidence": {
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "protected_spans": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "zone",
+                  "char_start",
+                  "char_end"
+                ],
+                "properties": {
+                  "zone": {
+                    "enum": [
+                      "code",
+                      "path",
+                      "ui_label",
+                      "source_quote"
+                    ]
+                  },
+                  "char_start": {
+                    "type": "integer"
+                  },
+                  "char_end": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        },
+        "attrs": {
+          "type": "object",
+          "description": "reference_definition 属性或 adapter 注入的 tasklist 语义属性",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "href": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "task_list_item": {
+              "type": "boolean"
+            },
+            "checked": {
+              "type": "boolean"
+            },
+            "task_marker": {
+              "enum": [
+                "[ ]",
+                "[x]",
+                "[X]"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "issue.schema.json",
+  "title": "legal-doc-review Issue Schema v2.2",
+  "type": "object",
+  "required": [
+    "issue_id", "fingerprint", "run_id", "rule_id", "channel",
+    "issue_kind", "severity", "type", "defect_class", "location",
+    "counterpart", "context", "reason", "evidence_refs",
+    "suggested_action", "requires_human", "confidence",
+    "evidence_strength", "source_pass", "model_id", "prompt_version",
+    "status", "resolution", "reviewer", "reviewed_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "issue_id": {"type": "string", "minLength": 1},
+    "fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "run_id": {"type": "string", "minLength": 1},
+    "rule_id": {"type": "string", "minLength": 1},
+    "channel": {"enum": ["error", "warning", "candidate", "style"]},
+    "issue_kind": {"enum": ["defect", "risk", "style_suggestion"]},
+    "severity": {"enum": ["critical", "major", "minor", "style"]},
+    "type": {"enum": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10"]},
+    "defect_class": {"type": ["string", "null"], "enum": ["甲", "乙", "丙", null]},
+    "location": {"$ref": "#/$defs/location"},
+    "counterpart": {"type": ["object", "null"]},
+    "context": {
+      "type": "object",
+      "required": ["platform", "product_version", "as_of_date", "conditions"],
+      "additionalProperties": false,
+      "properties": {
+        "platform": {"type": ["string", "null"]},
+        "product_version": {"type": ["string", "null"]},
+        "as_of_date": {"type": ["string", "null"]},
+        "conditions": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "reason": {"type": "string", "minLength": 1},
+    "evidence_refs": {"type": "array", "items": {"type": "string"}},
+    "suggested_action": {"type": "string"},
+    "requires_human": {"type": "boolean"},
+    "confidence": {"enum": ["high", "medium", "low"]},
+    "evidence_strength": {"enum": ["strong", "partial", "weak"]},
+    "source_pass": {"type": "string", "minLength": 1},
+    "model_id": {"type": ["string", "null"]},
+    "prompt_version": {"type": ["string", "null"]},
+    "status": {"enum": ["pending", "accepted", "rejected", "deferred"]},
+    "resolution": {"type": ["string", "null"]},
+    "reviewer": {"type": ["string", "null"]},
+    "reviewed_at": {"type": ["string", "null"]}
+  },
+  "$defs": {
+    "location": {
+      "type": "object",
+      "required": [
+        "file_path", "heading_path", "line_start", "line_end", "block_id",
+        "paragraph_hash", "quote_hash", "display_quote", "zone"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file_path": {"type": "string", "minLength": 1},
+        "heading_path": {"type": "array", "items": {"type": "string"}},
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1},
+        "block_id": {"type": "string", "minLength": 1},
+        "paragraph_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "quote_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "display_quote": {"type": "string", "maxLength": 120},
+        "zone": {
+          "type": "object",
+          "required": [
+            "primary_zone", "zone_tags", "zone_source", "zone_confidence"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "primary_zone": {"type": "string", "minLength": 1},
+            "zone_tags": {"type": "array", "items": {"type": "string"}},
+            "zone_source": {
+              "enum": ["explicit", "profile", "ast", "inline-detect", "llm"]
+            },
+            "zone_confidence": {"enum": ["high", "medium", "low"]}
+          }
+        },
+        "target_span": {
+          "type": ["object", "null"],
+          "properties": {
+            "char_start": {"type": "integer", "minimum": 0},
+            "char_end": {"type": "integer", "minimum": 0}
+          },
+          "required": ["char_start", "char_end"],
+          "additionalProperties": false
+        },
+        "protected_span_refs": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"channel": {"const": "error"}}},
+      "then": {
+        "properties": {
+          "issue_kind": {"const": "defect"},
+          "confidence": {"enum": ["high", "medium"]}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"channel": {"enum": ["warning", "candidate"]}}},
+      "then": {"properties": {"issue_kind": {"const": "risk"}}}
+    },
+    {
+      "if": {"properties": {"channel": {"const": "style"}}},
+      "then": {
+        "properties": {
+          "issue_kind": {"const": "style_suggestion"},
+          "severity": {"const": "style"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"type": {"const": "E9"}}},
+      "then": {
+        "properties": {
+          "requires_human": {"const": true}
+        }
+      }
+    }
+  ]
+}

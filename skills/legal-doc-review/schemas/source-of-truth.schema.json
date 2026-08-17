@@ -1,0 +1,273 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "source-of-truth.schema.json",
+  "title": "M2.1 source-of-truth catalog",
+  "type": "object",
+  "required": ["schema_version", "layer", "review_status", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "layer": {
+      "enum": [
+        "observed-events", "canonical-product-claims",
+        "legal-source-registry", "editorial-policy",
+        "unknown-or-unverified"
+      ]
+    },
+    "review_status": {
+      "enum": [
+        "author_side_complete_pending_independent_review",
+        "pending_user_confirmation"
+      ]
+    },
+    "records": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"layer": {"const": "observed-events"}}},
+      "then": {
+        "properties": {
+          "records": {
+            "items": {
+              "properties": {"claim_kind": {"const": "observed_behavior"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"layer": {"const": "canonical-product-claims"}}
+      },
+      "then": {
+        "properties": {
+          "records": {
+            "items": {
+              "properties": {
+                "claim_kind": {"const": "official_product_claim"}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"layer": {"const": "legal-source-registry"}}},
+      "then": {
+        "properties": {
+          "records": {
+            "items": {
+              "properties": {"claim_kind": {"const": "normative_legal"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"layer": {"const": "editorial-policy"}}},
+      "then": {
+        "properties": {
+          "records": {
+            "items": {
+              "properties": {"claim_kind": {"const": "editorial_decision"}}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {"layer": {"const": "unknown-or-unverified"}}
+      },
+      "then": {
+        "properties": {
+          "records": {
+            "items": {
+              "properties": {
+                "claim_kind": {
+                  "enum": ["historical_event", "author_recollection"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "record": {
+      "type": "object",
+      "required": [
+        "source_id", "claim_kind", "subject_key", "claim_value",
+        "claim_text", "authority_status", "source_ref", "source_type",
+        "platform", "product_version", "as_of_date", "valid_from",
+        "valid_to", "conditions", "evidence_refs", "anchor", "status",
+        "notes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {"type": "string", "minLength": 1},
+        "claim_kind": {
+          "enum": [
+            "normative_legal", "official_product_claim",
+            "observed_behavior", "editorial_decision",
+            "historical_event", "author_recollection"
+          ]
+        },
+        "subject_key": {"type": "string", "minLength": 1},
+        "claim_value": {"type": "string"},
+        "claim_text": {"type": "string", "minLength": 1},
+        "authority_status": {
+          "enum": [
+            "official", "observed", "user_confirmed", "historical",
+            "recollection", "unverified"
+          ]
+        },
+        "source_ref": {"type": ["string", "null"]},
+        "source_type": {
+          "enum": [
+            "official_publication", "product_observation", "user_decision",
+            "historical_record", "author_recollection", "unknown"
+          ]
+        },
+        "platform": {"type": ["string", "null"]},
+        "product_version": {"type": ["string", "null"]},
+        "as_of_date": {"type": ["string", "null"]},
+        "valid_from": {"type": ["string", "null"]},
+        "valid_to": {"type": ["string", "null"]},
+        "conditions": {"type": "array", "items": {"type": "string"}},
+        "evidence_refs": {"type": "array", "items": {"type": "string"}},
+        "anchor": {
+          "anyOf": [
+            {"$ref": "ledger.schema.json#/$defs/anchor"},
+            {"type": "null"}
+          ]
+        },
+        "status": {
+          "enum": [
+            "active", "pending_user_confirmation", "unverified",
+            "superseded"
+          ]
+        },
+        "notes": {"type": ["string", "null"]}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"claim_kind": {"const": "author_recollection"}}
+          },
+          "then": {
+            "properties": {
+              "authority_status": {"const": "recollection"},
+              "source_type": {"const": "author_recollection"},
+              "status": {"const": "unverified"},
+              "notes": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "(?=.*凭记忆)(?=.*未留档)"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"claim_kind": {"const": "historical_event"}}
+          },
+          "then": {
+            "properties": {
+              "authority_status": {"const": "historical"},
+              "source_type": {"const": "historical_record"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"claim_kind": {"const": "observed_behavior"}}
+          },
+          "then": {
+            "properties": {
+              "authority_status": {"const": "observed"},
+              "source_type": {"const": "product_observation"},
+              "platform": {"type": "string", "minLength": 1},
+              "product_version": {"type": "string", "minLength": 1},
+              "as_of_date": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"claim_kind": {"const": "editorial_decision"}}
+          },
+          "then": {
+            "properties": {"source_type": {"const": "user_decision"}}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim_kind": {"const": "editorial_decision"},
+              "status": {"const": "active"}
+            }
+          },
+          "then": {
+            "properties": {"authority_status": {"const": "user_confirmed"}}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim_kind": {"const": "editorial_decision"},
+              "status": {"const": "pending_user_confirmation"}
+            }
+          },
+          "then": {
+            "properties": {"authority_status": {"const": "unverified"}}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim_kind": {
+                "enum": ["official_product_claim", "normative_legal"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_type": {"const": "official_publication"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim_kind": {
+                "enum": ["official_product_claim", "normative_legal"]
+              },
+              "status": {"const": "unverified"}
+            }
+          },
+          "then": {
+            "properties": {"authority_status": {"const": "unverified"}}
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "claim_kind": {
+                "enum": ["official_product_claim", "normative_legal"]
+              },
+              "status": {"const": "active"}
+            }
+          },
+          "then": {
+            "properties": {"authority_status": {"const": "official"}}
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Legal Document Review"
+  short_description: "Deterministic review with bounded human-controlled delivery"
+  default_prompt: "Use $legal-doc-review to freeze and parse the declared manuscript scope before generating findings. For semantic or style review, first build a manuscript-local intent brief from user-confirmed purpose, audience, author position, publication state, source hierarchy, voice anchors, and protected evidence anchors; never invent missing author or product context. Keep findings separate from actions, route protected facts and authorities to human verification, keep one-manuscript lessons out of the active profile, and produce delivery artifacts only from user-accepted findings bound to the same source. Never overwrite the manuscript or claim DOCX tracked-change support in v1.0."

@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "canonical-source-units.schema.json",
+  "title": "M2.2 canonical source units",
+  "type": "object",
+  "required": [
+    "schema_version", "source_unit_version", "run_id", "source_sha256",
+    "grouping_key_fields", "metrics", "units"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "source_unit_version": {"const": "source-unit-v1"},
+    "run_id": {"type": "string", "minLength": 1},
+    "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "grouping_key_fields": {
+      "const": [
+        "file_path", "line_start", "line_end", "char_start", "char_end",
+        "quote_hash"
+      ]
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "canonical_source_units", "merged_alias_groups",
+        "removed_alias_records"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canonical_source_units": {"type": "integer", "minimum": 0},
+        "merged_alias_groups": {"type": "integer", "minimum": 0},
+        "removed_alias_records": {"type": "integer", "minimum": 0}
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/source_unit"}
+    }
+  },
+  "$defs": {
+    "source_span": {
+      "type": "object",
+      "required": ["line_start", "line_end", "char_start", "char_end"],
+      "additionalProperties": false,
+      "properties": {
+        "line_start": {"type": "integer", "minimum": 1},
+        "line_end": {"type": "integer", "minimum": 1},
+        "char_start": {"type": "integer", "minimum": 0},
+        "char_end": {"type": "integer", "minimum": 0}
+      }
+    },
+    "zone": {
+      "type": "object",
+      "required": [
+        "primary_zone", "zone_tags", "zone_source", "zone_confidence",
+        "protected_spans"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "primary_zone": {"type": "string", "minLength": 1},
+        "zone_tags": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "zone_source": {
+          "enum": ["explicit", "profile", "ast", "inline-detect", "llm"]
+        },
+        "zone_confidence": {"enum": ["high", "medium", "low"]},
+        "protected_spans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["char_start", "char_end", "zone"],
+            "properties": {
+              "char_start": {"type": "integer", "minimum": 0},
+              "char_end": {"type": "integer", "minimum": 0},
+              "zone": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    "source_unit": {
+      "type": "object",
+      "required": [
+        "source_unit_id", "representative_block_id", "source_block_ids",
+        "source_block_types", "file_path", "raw_text", "quote_hash",
+        "source_span", "zone"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "source_unit_id": {"type": "string", "pattern": "^SU-[0-9]{5}$"},
+        "representative_block_id": {"type": "string", "minLength": 1},
+        "source_block_ids": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "source_block_types": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "file_path": {"type": "string", "minLength": 1},
+        "raw_text": {"type": "string"},
+        "quote_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "source_span": {"$ref": "#/$defs/source_span"},
+        "zone": {"$ref": "#/$defs/zone"}
+      }
+    }
+  }
+}

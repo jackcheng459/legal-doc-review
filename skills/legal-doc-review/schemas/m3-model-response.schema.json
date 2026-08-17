@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "m3-model-response.schema.json",
+  "title": "M3.1 bounded two-lane semantic review response",
+  "type": "object",
+  "required": ["schema_version", "chapter_id", "run_id", "model_id", "prompt_version", "semantic_objects", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.1"},
+    "chapter_id": {"type": "string", "pattern": "^[A-Z][A-Z0-9_-]{0,31}$"},
+    "run_id": {"type": "string", "minLength": 1},
+    "model_id": {"type": "string", "minLength": 1},
+    "prompt_version": {"const": "m3-semantic-v1.1"},
+    "semantic_objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source_unit_id", "object_type", "proposition"],
+        "additionalProperties": false,
+        "properties": {
+          "source_unit_id": {"type": "string", "minLength": 1},
+          "object_type": {"enum": ["claim", "definition", "operation_step", "risk_statement", "product_capability", "legal_statement"]},
+          "proposition": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["lane", "rubric_id", "rule_id", "type", "channel", "source_pass", "source_unit_id", "reason", "suggested_action", "confidence", "evidence_strength", "evidence_refs"],
+        "additionalProperties": false,
+        "properties": {
+          "lane": {"enum": ["A", "B"]},
+          "rubric_id": {"enum": ["A-source-truth", "A-governance-completeness", "A-cross-span-consistency", "B-professional-task-effect", "B-contextual-proportionality", "B-rhetorical-naturalness"]},
+          "rule_id": {"enum": ["E3-semantic-omission", "E4-unsupported-assertion", "E6-local-inconsistency", "E8-product-or-version-risk", "E9-source-truth-conflict", "E3-professional-task-effect-fit", "E4-contextual-workflow-proportionality", "E10-rhetorical-logic-naturalness"]},
+          "type": {"enum": ["E3", "E4", "E6", "E8", "E9", "E10"]},
+          "channel": {"enum": ["warning", "candidate", "style"]},
+          "source_pass": {"enum": ["pass4", "pass5", "pass6", "e10"]},
+          "source_unit_id": {"type": "string", "minLength": 1},
+          "counterpart_source_unit_id": {"type": ["string", "null"]},
+          "reason": {"type": "string", "minLength": 1},
+          "suggested_action": {"type": "string"},
+          "suggested_text": {"type": ["string", "null"]},
+          "confidence": {"enum": ["high", "medium", "low"]},
+          "evidence_strength": {"enum": ["strong", "partial", "weak"]},
+          "evidence_refs": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

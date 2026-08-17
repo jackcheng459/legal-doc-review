@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "conflict-candidate.schema.json",
+  "title": "M2 conflict candidate collection",
+  "type": "object",
+  "required": [
+    "schema_version", "run_id", "candidate_count", "truncated",
+    "candidates"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "candidate_count": {"type": "integer", "minimum": 0},
+    "truncated": {"type": "boolean"},
+    "candidates": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/candidate"}
+    }
+  },
+  "$defs": {
+    "candidate": {
+      "type": "object",
+      "required": [
+        "candidate_id", "fingerprint", "rule_id", "candidate_kind",
+        "relationship", "left", "right", "reason", "evidence_refs",
+        "requires_human", "confidence", "source_pass", "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "candidate_id": {"type": "string", "minLength": 1},
+        "fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "rule_id": {"type": "string", "minLength": 1},
+        "candidate_kind": {
+          "enum": [
+            "term_variant_cluster", "exact_duplicate_block",
+            "reference_target_variance", "declared_count_mismatch",
+            "source_truth_conflict"
+          ]
+        },
+        "relationship": {
+          "enum": [
+            "contradicts", "scope_differs", "implementation_gap",
+            "possibly_stale", "supersedes", "unresolved"
+          ]
+        },
+        "left": {"$ref": "ledger.schema.json#/$defs/anchor"},
+        "right": {"$ref": "ledger.schema.json#/$defs/anchor"},
+        "reason": {"type": "string", "minLength": 1},
+        "evidence_refs": {"type": "array", "items": {"type": "string"}},
+        "requires_human": {"const": true},
+        "confidence": {"enum": ["high", "medium", "low"]},
+        "source_pass": {"const": "pass5"},
+        "status": {"const": "pending"}
+      }
+    }
+  }
+}

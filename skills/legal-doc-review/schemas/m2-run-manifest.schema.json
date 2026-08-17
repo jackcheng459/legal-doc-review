@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "m2-run-manifest.schema.json",
+  "title": "M2.2 deterministic data foundation run",
+  "type": "object",
+  "required": [
+    "schema_version", "run_id", "phase", "execution_status",
+    "review_status", "input_hash", "input_path", "parser_config_hash",
+    "inputs", "skill_version", "skill_hash", "source_unit_version",
+    "network_mode",
+    "model_invoked", "m3_semantic_review", "started_at", "ended_at",
+    "python_version", "line_metrics", "outputs", "output_artifacts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "2.2"},
+    "run_id": {"type": "string", "minLength": 1},
+    "phase": {"const": "M2.2"},
+    "execution_status": {"const": "completed"},
+    "review_status": {
+      "const": "author_side_complete_pending_independent_review"
+    },
+    "input_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "input_path": {"type": "string", "minLength": 1},
+    "parser_config_hash": {
+      "type": "string", "pattern": "^[0-9a-f]{64}$"
+    },
+    "inputs": {
+      "type": "object",
+      "required": [
+        "manuscript", "parser_config", "source_drafts", "draft_seeds",
+        "system_issues", "reference_issues", "baseline_coverage",
+        "current_coverage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "manuscript": {"$ref": "#/$defs/provided_input"},
+        "parser_config": {"$ref": "#/$defs/provided_input"},
+        "source_drafts": {"$ref": "#/$defs/optional_input"},
+        "draft_seeds": {"$ref": "#/$defs/optional_input"},
+        "system_issues": {"$ref": "#/$defs/optional_input"},
+        "reference_issues": {"$ref": "#/$defs/optional_input"},
+        "baseline_coverage": {"$ref": "#/$defs/provided_input"},
+        "current_coverage": {"$ref": "#/$defs/provided_input"}
+      }
+    },
+    "skill_version": {"const": "2.2.0"},
+    "skill_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_unit_version": {"const": "source-unit-v1"},
+    "network_mode": {"const": "disabled"},
+    "model_invoked": {"const": false},
+    "m3_semantic_review": {"const": "not_run"},
+    "started_at": {"type": "string", "minLength": 1},
+    "ended_at": {"type": "string", "minLength": 1},
+    "python_version": {"type": "string", "minLength": 1},
+    "line_metrics": {
+      "type": "object",
+      "required": [
+        "newline_sequence_count", "logical_line_count",
+        "ends_with_newline", "line_count_algorithm_version"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "newline_sequence_count": {"type": "integer", "minimum": 0},
+        "logical_line_count": {"type": "integer", "minimum": 0},
+        "ends_with_newline": {"type": "boolean"},
+        "line_count_algorithm_version": {"const": "logical-lines-v1"}
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "required": [
+        "canonical_source_units", "merged_alias_groups",
+        "removed_alias_records",
+        "deterministic_records", "semantic_preparation_records",
+        "conflict_candidates", "source_truth_records",
+        "terminology_drafts", "wordlist_drafts", "evaluation_status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "canonical_source_units": {"type": "integer", "minimum": 0},
+        "merged_alias_groups": {"type": "integer", "minimum": 0},
+        "removed_alias_records": {"type": "integer", "minimum": 0},
+        "deterministic_records": {"type": "integer", "minimum": 0},
+        "semantic_preparation_records": {"type": "integer", "minimum": 0},
+        "conflict_candidates": {"type": "integer", "minimum": 0},
+        "source_truth_records": {"type": "integer", "minimum": 0},
+        "terminology_drafts": {"type": "integer", "minimum": 0},
+        "wordlist_drafts": {"type": "integer", "minimum": 0},
+        "evaluation_status": {"enum": ["completed", "not_run"]}
+      }
+    },
+    "output_artifacts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    }
+  },
+  "$defs": {
+    "provided_input": {
+      "type": "object",
+      "required": ["provided", "logical_id", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "provided": {"const": true},
+        "logical_id": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "optional_input": {
+      "anyOf": [
+        {"$ref": "#/$defs/provided_input"},
+        {
+          "type": "object",
+          "required": ["provided", "logical_id", "sha256"],
+          "additionalProperties": false,
+          "properties": {
+            "provided": {"const": false},
+            "logical_id": {"type": "null"},
+            "sha256": {"type": "null"}
+          }
+        }
+      ]
+    }
+  }
+}

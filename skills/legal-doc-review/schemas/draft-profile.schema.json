@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "draft-profile.schema.json",
+  "title": "M2.2 inactive terminology or wordlist draft",
+  "type": "object",
+  "required": [
+    "schema_version", "draft_kind", "status", "activated",
+    "generated_from_run_id", "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "2.2"},
+    "draft_kind": {"enum": ["terminology", "wordlists"]},
+    "status": {
+      "enum": [
+        "pending_user_confirmation",
+        "user_adjudicated_pending_independent_review"
+      ]
+    },
+    "activated": {"const": false},
+    "generated_from_run_id": {"type": "string", "minLength": 1},
+    "entries": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/entry"}
+    }
+  },
+  "$defs": {
+    "target_span": {
+      "type": "object",
+      "required": ["start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 0}
+      }
+    },
+    "observed_form": {
+      "type": "object",
+      "required": [
+        "form", "matching_source_unit_count", "occurrence_count",
+        "excluded_occurrence_count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "form": {"type": "string", "minLength": 1},
+        "matching_source_unit_count": {"type": "integer", "minimum": 0},
+        "occurrence_count": {"type": "integer", "minimum": 0},
+        "excluded_occurrence_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "occurrence": {
+      "type": "object",
+      "required": [
+        "form", "source_char_start", "source_char_end", "target_span",
+        "occurrence_index", "line", "column_start", "column_end",
+        "display_context", "location"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "form": {"type": "string", "minLength": 1},
+        "source_char_start": {"type": "integer", "minimum": 0},
+        "source_char_end": {"type": "integer", "minimum": 0},
+        "target_span": {"$ref": "#/$defs/target_span"},
+        "occurrence_index": {"type": "integer", "minimum": 1},
+        "line": {"type": "integer", "minimum": 1},
+        "column_start": {"type": "integer", "minimum": 1},
+        "column_end": {"type": "integer", "minimum": 1},
+        "display_context": {"type": "string", "minLength": 1},
+        "location": {"$ref": "ledger.schema.json#/$defs/anchor"}
+      }
+    },
+    "excluded_occurrence": {
+      "type": "object",
+      "required": [
+        "form", "source_char_start", "source_char_end", "target_span",
+        "occurrence_index", "line", "column_start", "column_end",
+        "display_context", "location", "exclusion_reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "form": {"type": "string", "minLength": 1},
+        "source_char_start": {"type": "integer", "minimum": 0},
+        "source_char_end": {"type": "integer", "minimum": 0},
+        "target_span": {"$ref": "#/$defs/target_span"},
+        "occurrence_index": {"type": "integer", "minimum": 1},
+        "line": {"type": "integer", "minimum": 1},
+        "column_start": {"type": "integer", "minimum": 1},
+        "column_end": {"type": "integer", "minimum": 1},
+        "display_context": {"type": "string", "minLength": 1},
+        "location": {"$ref": "ledger.schema.json#/$defs/anchor"},
+        "exclusion_reason": {
+          "enum": [
+            "url", "path", "code", "prompt", "command", "ui_label",
+            "source_quote", "example_bad", "frontmatter", "bibliography",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "transformation": {
+      "type": "object",
+      "required": ["category", "proposed_value"],
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": [
+            "forbidden_semantic", "watchlist", "density",
+            "approved_term", "term_variant"
+          ]
+        },
+        "proposed_value": {"type": "string", "minLength": 1}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "required": [
+        "draft_id", "category", "proposed_value", "variants",
+        "canonical_ref", "observed_forms", "evidence_locations",
+        "evidence_occurrences", "excluded_occurrences", "rationale",
+        "decision", "activation_requirements", "transform_to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "draft_id": {"type": "string", "minLength": 1},
+        "category": {
+          "enum": [
+            "approved_term", "term_variant", "obsolete_wording",
+            "forbidden_literal", "forbidden_semantic", "watchlist",
+            "density"
+          ]
+        },
+        "proposed_value": {"type": "string", "minLength": 1},
+        "variants": {"type": "array", "items": {"type": "string"}},
+        "canonical_ref": {"type": ["string", "null"]},
+        "observed_forms": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/observed_form"}
+        },
+        "evidence_locations": {
+          "type": "array",
+          "items": {"$ref": "ledger.schema.json#/$defs/anchor"}
+        },
+        "evidence_occurrences": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/occurrence"}
+        },
+        "excluded_occurrences": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/excluded_occurrence"}
+        },
+        "rationale": {"type": "string"},
+        "decision": {
+          "enum": [
+            "pending", "accepted_not_activated", "deferred",
+            "rejected", "transformed_not_activated"
+          ]
+        },
+        "activation_requirements": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "transform_to": {
+          "anyOf": [
+            {"$ref": "#/$defs/transformation"},
+            {"type": "null"}
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "gfm_extensions": [
+    "table",
+    "tasklist"
+  ],
+  "ui_labels": []
+}
