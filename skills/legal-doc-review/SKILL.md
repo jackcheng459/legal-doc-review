@@ -1,7 +1,7 @@
 ---
 name: legal-doc-review
 description: Reviews Markdown legal and compliance manuscripts with deterministic structure, link, table, typography, coverage, provenance, and bounded candidate-only semantic checks. Use for local-first pre-publication QA, frozen-source review ledgers, source-of-truth preparation, three-run semantic aggregation, human-review routing, and accepted-only delivery preparation. Do not use for contract merits, legal advice, litigation strategy, legal-source validity, factual adjudication, automatic rewriting, or DOCX tracked changes.
-license: MIT. See LICENSE.txt
+license: LicenseRef-MITNC-1.0. See LICENSE.txt for original materials and THIRD_PARTY_NOTICES.md for dependencies.
 compatibility: Requires Python 3.11 or later. Runs locally with no network by default and is designed for Agent Skills clients including Codex and Claude Code.
 ---
 

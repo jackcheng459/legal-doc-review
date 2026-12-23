@@ -1,11 +1,11 @@
 {
-  "build_date": "2026-08-05",
+  "build_date": "2026-12-23",
   "file_count": 132,
   "files": [
     {
       "path": "LICENSE.txt",
-      "sha256": "58e68de1497a61d9ff90e898ea649ea00a80642be61c5b7e139da71c2fa2d25d",
-      "size": 1113
+      "sha256": "23992e03fd5d9d59cbec84dfea93dd50c37b410d2395a68d5c62169655668743",
+      "size": 5182
     },
     {
       "path": "LICENSES/MIT-markdown_it-upstream-js.txt",
@@ -29,8 +29,8 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "dca5237d1e94cb7d682f5a03d13eefeaa09584a262cb1d3a5b370e10e6fe28c9",
-      "size": 11684
+      "sha256": "be27698bf229ee34b2bc8e97d81cd7bb41ccfbfd36e62ecf58f21bc18cc8a979",
+      "size": 11769
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -669,7 +669,7 @@
   "public_skill_path": "skills/legal-doc-review",
   "schema_version": "legal-doc-review-release/v1",
   "semantic_layer": "candidate_only",
-  "status": "final_release_artifact",
+  "status": "source_snapshot",
   "value_evidence": "not_established",
   "version": "1.0.0"
 }

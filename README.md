@@ -60,7 +60,7 @@ skills-ref validate skills/legal-doc-review
 
 ## License
 
-项目代码采用 MIT License。vendored 依赖的版本、哈希与许可见 `skills/legal-doc-review/SBOM.json`、`VENDORING.md`、`THIRD_PARTY_NOTICES.md` 和 `LICENSES/`。
+本仓库中程建都有权许可的原创部分自本次许可变更起采用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)。第三方材料保留原有许可和署名，已授出的旧版许可不受影响。 未另行授权的贡献保留[原 MIT 许可及署名](https://github.com/jackcheng459/legal-doc-review/blob/ce5d494a78d94c57cfbe1efff5d54db7460d5ec0/LICENSE)。vendored 依赖的版本、哈希与许可见 `skills/legal-doc-review/SBOM.json`、`VENDORING.md`、`THIRD_PARTY_NOTICES.md` 和 `LICENSES/`。
 
 ## Authors and repository
 
